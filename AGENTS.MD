@@ -56,24 +56,39 @@ Sebelum langkah penting, konsultasi **`/materi-reference`** — folder materi ad
 
 ## 5. Sinkronisasi skill workflow — WAJIB
 
-**24 skill alur pengembangan aplikasi** (Bab 27) harus **identik di 11 lokasi agen**.
-Aturan lengkap: **`SINKRONISASI-SKILL.md`**.
+**34 skill alur pengembangan aplikasi** (Bab 27) harus **identik di lokasinya
+masing-masing**. **33 skill → 11 lokasi**, **`superdesign` → hanya 4 lokasi** lewat
+`SKILL_LOCS` (freebuff `.agents` · opencode · WorkBuddy · agy junction). Aturan lengkap:
+**`SINKRONISASI-SKILL.md`** §3b. ⛔ `pen-design` + `stitch` **NONAKTIF** sejak 13 Nov 2026
+— dikeluarkan dari `SKILLS`, **foldernya tidak dihapus**. ➕ `proses-desain` masuk
+11 Des 2026 sebagai skill ke-24 (prosedur desain 5 langkah + 2 gerbang; kanvas =
+`superdesign`, **bukan** skill desain baru yang berdiri sendiri). ➕ 15 Des 2026:
+**10 skill verbatim pihak ketiga** masuk Lapis 3 — `better-interface` + 7 domain
+`better-*` (jakubkrehel/skills, MIT) dan `transitions-dev` + `transitions-polish`
+(Jakubantalik/transitions.dev). Sumber verbatim: `skills-vendor/<nama>/` →
+`~/.agents/skills/` → 11 lokasi (lihat 27.4b).
 
 ```
 - Ubah skill di SATU tempat (sumber: skills/<nama>/ di repo ini).
-- JANGAN menyalin manual ke 11 lokasi.
+- JANGAN menyalin manual ke 11 lokasi, dan jangan menambah lokasi superdesign sendiri.
 - Setelah SETIAP perubahan skill → jalankan:
       python tools/sync-skill-workflow.py
       python tools/sync-skill-workflow.py --check      # wajib: HILANG=0, BEDA=0
 - Jangan percaya exit-code saja; baca output verifikasi.
+  Sukses 13 Nov 2026: `OK: 23 skill workflow, 246 pasangan skill×lokasi identik.`
+  Sukses 11 Des 2026: `OK: 24 skill workflow, 257 pasangan skill×lokasi identik.`
+  Sukses 15 Des 2026: `OK: 34 skill workflow, 367 pasangan skill×lokasi identik.`
 - Gemini memakai junction, bukan salinan. Jangan cp -R ke ~/.gemini/config/skills.
 - CRLF bukan drift: verifikasi memakai md5 setelah normalisasi \r.
 - Satu skill = satu nama folder. design-taste-frontend disimpan sebagai
   taste-skill di lokasi yang sudah memakai nama itu.
+- NONAKTIF ≠ hapus. Mengaktifkan lagi skill butuh keputusan xcode.
 - teach-* / dsa-review / latihan-* / architecture-diagram DI LUAR cakupan sync.
 ```
 
 ---
 
-**📅 Dibuat:** September 2026
-**📚 Terkait:** `MODEL-POLICY.md` · `skills-vendor/OVERRIDES.md` · `SINKRONISASI-SKILL.md` · `architecture-planner/MATERI-PECAHAN/27-Panduan-EndToEnd-Semua-Skill.md`
+**📅 Dibuat:** September 2026 · **Diperbarui:** 15 Desember 2026 (34 skill + `SKILL_LOCS`)
+**📚 Terkait:** `MODEL-POLICY.md` · `skills-vendor/OVERRIDES.md` · `SINKRONISASI-SKILL.md` ·
+`architecture-planner/MATERI-PECAHAN/27-Panduan-EndToEnd-Semua-Skill.md` ·
+`riset-superdesign-skill.md`

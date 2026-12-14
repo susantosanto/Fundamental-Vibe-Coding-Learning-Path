@@ -29,6 +29,8 @@ Skill vendor yang **TIDAK punya override** (aman apa adanya):
 | `systematic-debugging` | 0 rujukan model. |
 | `debugging-and-error-recovery` | 0 rujukan model. |
 | `observability-and-instrumentation` | 0 rujukan model. |
+| `better-interface` · `better-accessibility` · `better-layout` · `better-writing` · `better-typography` · `better-colors` · `better-ui` · `better-motion` | 0 rujukan model. Skill review UI read-only (jakubkrehel/skills, MIT). Catatan 15 Des 2026: `interface-review` tidak diinstal; langkah 2 better-interface yang merujuknya dilewati (lihat Bab 27 §27.4b). |
+| `transitions-dev` · `transitions-polish` | 0 rujukan model. Implementasi/tuning motion CSS (Jakubantalik/transitions.dev, lisensi custom). Catatan 15 Des 2026: description `transitions-dev` 1797 char > batas spec 1024 — keputusan xcode **biarkan verbatim**; validator repo melaporkan HARD. |
 
 ---
 

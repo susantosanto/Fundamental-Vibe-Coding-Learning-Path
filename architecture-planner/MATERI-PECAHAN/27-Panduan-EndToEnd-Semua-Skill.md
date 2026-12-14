@@ -1,6 +1,6 @@
 # PANDUAN END-TO-END: Semua Skill dari Ide sampai Aplikasi Siap Production
 
-> **💬 Bayangkan ini:** Bab 25 memetakan 12 skill utama, Bab 26 memberi dasar risetnya, dan folder skill Anda kini berisi pipeline lengkap plus router anti-halusinasi (`materi-reference`). Bab ini adalah **buku panduan operasionalnya**: ritel persis dari ide pertama sampai aplikasi ter-deploy dan dipantau — termasuk **di mana dan kapan** memakai 5 skill pendukung (**pen-design** — atau alternatifnya **stitch-design**, **birdview**, **taste**, **impeccable**, **browser-skill**), 4 skill otentik pihak ketiga (**observability-and-instrumentation**, **debugging-and-error-recovery**, **systematic-debugging**, **constraint-driven-development**), dan 1 **alat produksi** (**Sentry** — logging error + MCP untuk agent, → Bab 29). Membawa **proyek existing** yang belum pernah memakai workflow ini? → mulai dari jalur adopsi di 27.8.
+> **💬 Bayangkan ini:** Bab 25 memetakan 12 skill utama, Bab 26 memberi dasar risetnya, dan folder skill Anda kini berisi pipeline lengkap plus router anti-halusinasi (`materi-reference`). Bab ini adalah **buku panduan operasionalnya**: ritel persis dari ide pertama sampai aplikasi ter-deploy dan dipantau — termasuk **di mana dan kapan** memakai 6 skill pendukung (**superdesign**, **proses-desain**, **birdview**, **taste**, **impeccable**, **browser-skill** — sejak 13 Nov 2026 `/pen-design` & `/stitch-design` **NONAKTIF**, lihat 27.4), 14 skill otentik pihak ketiga (**8 `better-*`** + **2 `transitions-*`** untuk review UI & motion, plus **observability-and-instrumentation**, **debugging-and-error-recovery**, **systematic-debugging**, **constraint-driven-development**), dan 1 **alat produksi** (**Sentry** — logging error + MCP untuk agent, → Bab 29). Membawa **proyek existing** yang belum pernah memakai workflow ini? → mulai dari jalur adopsi di 27.8.
 
 ---
 
@@ -15,18 +15,24 @@ LAPIS 1 — PIPELINE UTAMA (13 skill, berurutan, punya pemilik tahap)
 → /acceptance-runner → /security-dependency-auditor
 → /deploy-production-gate → /state-keeper ♻️ per sprint
 
-LAPIS 2 — LAPIS PENDUKUNG (5 skill, dipanggil DI DALAM tahap tertentu)
+LAPIS 2 — LAPIS PENDUKUNG (6 skill, dipanggil DI DALAM tahap tertentu)
 ═══════════════════════════════════════════════════════════════════
-/pen-design    → visualisasi mockup SEBELUM coding (Tahap 2-3)
-/stitch-design → ALTERNATIF /pen-design di slot yang sama (Tahap 2).
-                 Pilih salah satu, jangan dua-duanya. Tanya dulu.
+/proses-desain → PROSEDUR desain 5 langkah + 2 gerbang berhenti (Tahap 2
+                 sebelum mockup; redesign besar di Tahap 5). Bukan skill
+                 desain baru: kanvasnya /superdesign, eksekusi kodenya
+                 /ai-coding-coach. Aturan batin: 27.4 /proses-desain.
+/superdesign   → SATU-SATUNYA skill mockup/desain aktif (Tahap 2-3,
+                 dan redesign besar di Tahap 5). Canvas cloud + live
+                 preview. Aturan batin: 27.4 /superdesign.
+                 ⛔ NONAKTIF: /pen-design · /stitch-design — foldernya
+                 tetap ada, tapi keluar dari daftar 34 skill workflow.
 /birdview      → peta arsitektur + konfirmasi visual scope perubahan
                  (Tahap 3.5-4; dipanggil ulang di 27.6 Kasus B)
 /taste         → arah desain anti-slop untuk halaman marketing (Tahap 5)
 /impeccable    → kualitas UI semua permukaan + polish/harden (Tahap 5-6)
 /browser-skill → bukti visual & verifikasi di browser nyata (Tahap 6)
 
-LAPIS 3 — SKILL OTENTIK PIHAK KETIGA (4 skill, verbatim dari sumber asli,
+LAPIS 3 — SKILL OTENTIK PIHAK KETIGA (14 skill, verbatim dari sumber asli,
 TANPA modifikasi — atribusi di 27.4b)
 ═══════════════════════════════════════════════════════════════════
 /observability-and-instrumentation → mata produksi: logging/metrics/
@@ -37,6 +43,13 @@ TANPA modifikasi — atribusi di 27.4b)
                                      superpowers)
 /constraint-driven-development     → quality contract CONSTRAINTS.md +
                                      guard bar anti-turun (addyosmani)
+/better-interface + 7 better-*     → review UI holistik READ-ONLY:
+                                     a11y · layout · writing · typography ·
+                                     colors · ui · motion (jakubkrehel, MIT)
+/transitions-dev                   → implementasi motion CSS (36 transisi,
+                                     token durasi/easing) (transitions.dev)
+/transitions-polish                → tuning motion yang sudah ada ke
+                                     motion token (transitions.dev)
 
 ALAT PRODUKSI (bukan skill — layanan yang dipasang, dijelaskan di Bab 29)
 ═══════════════════════════════════════════════════════════════════
@@ -59,12 +72,13 @@ LAPIS 0 — ROUTER (selalu aktif)
 | Skill | Tahap | Dipakai kapan | TIDAK dipakai kapan |
 |---|---|---|---|
 | `/materi-reference` | SEMUA | Sebelum langkah penting skill mana pun — baca bab sumber dulu | — (selalu aktif) |
-| `/scaffolder` | Tahap 1 | Proyek baru, sekali jalan; proyek existing → MODE ADOPS (27.8) | — |
-| `/idea-clarifier` | Tahap 2 | Ide masih mentah/ambigu | Requirement sudah jelas & teruji |
-| `/pen-design` ⭐ | Tahap 2–3 | Saat user butuh MELIHAT bentuk UI sebelum setuju: mockup halaman, wireframe dashboard, slide, aset marketing. Output `.pen` → diekspor gambar → jadi lampiran BLUEPRINT | Aplikasi tanpa UI; saat UI sudah ada dan hanya perlu diubah kecil |
-| `/stitch-design` ⭐ | Tahap 2 (alternatif) | **Salah satu dari dua** pilihan mockup. Pakai ini kalau butuh HTML/DESIGN.md, bukan sekadar gambar — agent bisa baca strukturnya. Output HTML + PNG → `references/mockups/` | Kalau `/pen-design` sudah dipakai; tanpa UI; perubahan kecil; jangan di Tahap 3.5/5 |
+| `/scaffolder` | Tahap 1 | Proyek baru, sekali jalan; bikin `SKILLS.MD` + `FIRST-PROMPT.MD` + 3 folder skill (P1.2); proyek existing → MODE ADOPS (27.8) | — |
+| `/idea-clarifier` | Tahap 2 | Ide masih mentah/ambigu. Mode cepat 4 opsi **hanya** kalau diminta (langkah 4b) | Requirement sudah jelas & teruji |
+| `/proses-desain` ⭐ | Tahap 2 (langkah 4c, **sebelum** mockup) + redesign besar Tahap 5 | Saat yang harus diputuskan adalah **struktur** UI, bukan warna: kunci masalah + JTBD (**GERBANG 1**, wajib dikonfirmasi) → audit layar nyata + codebase ke kanvas `01 · Keadaan Sekarang` → benchmark konvensi ke `02 · Pembanding` → arah berbeda + tabel trade-off (**GERBANG 2**) → design system + daftar celah. Wajib bila permukaan muncul di >1 tempat atau aplikasi sudah berjalan | Perbaikan piksel/token (langsung perbaiki); brief belum ada (jalankan `/idea-clarifier` dulu); backend-only; menulis kode (itu `/ai-coding-coach`); peta arsitektur (itu `/birdview`) |
+| `/superdesign` ⭐ | Tahap 2–3 + redesign Tahap 5 | **Satu-satunya** jalur mockup aktif — dan **kanvas** yang dipakai `/proses-desain`. Butuh MELIHAT UI sebelum setuju → agent baca kode, tulis design system, kirim ke canvas cloud, serahkan tautan `canvas:`/`preview:`. Output = draf HTML di canvas + `.superdesign/design-system.md` | Aplikasi tanpa UI; perubahan kecil (edit langsung); tanpa akun/login/internet |
+| ⛔ `/pen-design` · `/stitch-design` | — | **NONAKTIF sejak 13 Nov 2026** (keputusan xcode). Folder tetap ada di disk, tapi dikeluarkan dari `SKILLS` di `tools/sync-skill-workflow.py` → tidak lagi disinkronkan/diverifikasi | Jangan dipakai di alur baru; riwayatnya ada di changelog bawah dan 27.4 |
 | `/birdview` ⭐ | Tahap 3.5–4 + 27.6 Kasus B | Setelah pack selesai (langkah 12b): module map + CONSTRAINTS.md → peta arsitektur HTML ("architect pack visual"); saat DRY RUN (langkah 15b): scope perubahan builder tampil DI PETA → konfirmasi scope lebih awal sebelum MODE BUILD; revisi fitur: comparison view scope vs arsitektur penuh | Skrip sekali pakai / throwaway; bug kecil tanpa module map (27.6.4); BUKAN pengganti acceptance-runner (fresh context) maupun browser-skill (bukti UI) |
-| `/prd-generator` | Tahap 3.1 | Setelah problem brief disetujui | — |
+| `/prd-generator` | Tahap 3.1 | Setelah brief disetujui; **`docs/FEATURE-MAP.MD` dulu** → PRD + tugas + Mermaid dari graf yang sama (langkah 7b). Revisi pra-build: 27.5c | Tanpa feature map; build sudah jalan (pakai 27.6) |
 | `/tech-stack-advisor` | Tahap 3.2 | Setelah PRD; catat ADR ke DECISIONS.MD | Stack sudah terkunci proyek existing |
 | `/entity-modeler` | Tahap 3.3 | Setelah stack | Sprint tanpa perubahan data |
 | `/module-planner` | Tahap 3.4 | Setelah model data | — |
@@ -83,12 +97,17 @@ LAPIS 0 — ROUTER (selalu aktif)
 | `/sentry` 🛠️ | Tahap 5 + Tahap 6 + pasca-rilis | **Alat**, bukan skill. Logging error produksi: dashboard, alert, session replay, dan **MCP** supaya agent bisa membaca error sendiri. Gratis (paket Developer: 5k error/bln). Langkah pemasangan + integrasi MCP: **Bab 29** | Proyek lokal/sekali pakai yang tidak dipakai orang lain; prototipe throwaway |
 | `/debugging-and-error-recovery` 📦 | Saat bug/error muncul | Tests gagal, build rusak, "kemarin jalan sekarang error" → root-cause sistematis, BUKAN tebakan | langsung patch tanpa akar masalah |
 | `/systematic-debugging` 📦 | Saat bug/error muncul (alternatif/pasangan) | 4 fase root-cause: akar masalah → pola → hipotesis minimal → implement, dengan bukti per fase | — |
+| `/better-interface` 📦 | Tahap 6a (sebelum acceptance) — permukaan UI | Review UI holistik **read-only** berbasis bukti: `path:line` + severity HIGH/MEDIUM/LOW + 13 *escalation trigger* + verdict. Merutekan ke 7 domain `better-*`: `better-accessibility` · `better-layout` · `better-writing` · `better-typography` · `better-colors` · `better-ui` · `better-motion` | Mengubah kode (itu `/impeccable` polish/harden atau `/ai-coding-coach`); backend-only; tanpa 7 skill `better-*` (domain ditandai `Not reviewed`) |
+| `/transitions-dev` 📦 | Tahap 5 (build UI + motion) | Implementasi transisi CSS siap pakai: 36 transisi (`t-*`), token durasi/easing, guard `prefers-reduced-motion`; perintah `transitions reveal/review/apply/refine` | Halaman tanpa UI; minta "polish timing" saja (itu `/transitions-polish`); motion library eksternal |
+| `/transitions-polish` 📦 | Tahap 5–6 (setelah UI beranimasi ada) | Tuning motion yang sudah ada ke skala token: durasi · jarak · skala · blur · easing + aturan open/close, hover in/out, stagger, delay. `transitions review` (lapor) → `transitions polish` (terapkan) | Menambah transisi baru (itu `/transitions-dev`); proyek tanpa motion |
 
 📦 = skill otentik pihak ketiga (verbatim dari repo sumber, atribusi di 27.4b).
 
 ⭐ = fokus bab ini (lapis pendukung).
 
 🛠️ = **alat** (layanan pihak ketiga, bukan skill) — cara pakainya di Bab 29.
+
+⛔ = **NONAKTIF** (tidak dipakai di alur baru, file tidak dihapus).
 
 ---
 
@@ -101,6 +120,13 @@ LAPIS 0 — ROUTER (selalu aktif)
 2. /scaffolder            → "Buatkan scaffold proyek [NAMA], jenis app [X],
                              builder [Claude Code/Codex/...]"
                              → folder + semua file template siap
+2b. PAKET PROYEK (P1.2)   → /scaffolder juga membuat:
+                             SKILLS.MD       = skill aktif PROYEK INI (bukan 23 global)
+                             FIRST-PROMPT.MD = prompt pembuka chat builder
+                             .agents/skills/ · .claude/skills/ · .opencode/skills/
+                           ⚠️ Claude: CLAUDE.md tipis berisi @AGENTS.md
+                           ⚠️ Jangan salin 34 skill global ke proyek — itu urusan
+                              SINKRONISASI-SKILL.md (level sistem)
 3. /constitution          → (disarankan) aturan proyek + standar keamanan
 
    ⚠️ Proyek EXISTING (kode sudah ada, belum pernah pakai workflow)?
@@ -113,18 +139,60 @@ LAPIS 0 — ROUTER (selalu aktif)
 ```
 4. /idea-clarifier        → interview terpandu → problem brief
                              → isi DOMAIN.MD + QUESTIONS.MD
-5. Mockup  ⭐              → SAAT INI: user butuh melihat, belum membaca.
-                             TANYA DULU (jangan pilih sendiri):
-                               A. /pen-design    → .pen → export gambar
-                               B. /stitch-design → HTML + PNG + DESIGN.md
-                             → simpan ke references/mockups/ (audit trail)
-6. User pilih mockup      → mockup terpilih jadi LAMPIRAN wajib BLUEPRINT
-                             (builder tidak menebak desain — ada gambarnya)
-                             ⚠️ HTML Stitch tetap lampiran, BUKAN kode (§27.4)
+4b. MODE CEPAT (P2.3)     → HANYA kalau xcode minta cepat / ide sudah jelas:
+                             4 pertanyaan tertutup (pengguna · fitur v1 · deploy ·
+                             integrasi). Jawaban "Generate" ditulis sebagai ASUMSI,
+                             bukan keputusan. Tetap lewat reflect back + brief.
+                             Proyek uang nyata / multi-user / data sensitif →
+                             interview penuh, jangan pakai mode cepat.
+4c. /proses-desain ⭐     → PROSEDUR sebelum mockup (aturan batin: 27.4):
+                             1) kunci masalah + JTBD → 🔴 GERBANG 1: tampilkan
+                                Problem Brief 5 baris, TUNGGU konfirmasi.
+                                Mode cepat (4b) TIDAK boleh melewati gerbang ini
+                                — ASUMSI ≠ izin melompat.
+                             2) audit layar nyata + codebase → taruh di kanvas
+                                `01 · Keadaan Sekarang` (semua permukaan: kartu,
+                                modal, panel, setting, empty/error state)
+                             3) benchmark konvensi aplikasi lain →
+                                `02 · Pembanding` + 3–5 kesimpulan struktural
+                             4) arah yang beda STRUKTUR + tabel trade-off
+                                → 🔴 GERBANG 2: TUNGGU xcode memilih arah.
+                                Jumlah arah = keputusan xcode (tiap variasi
+                                /superdesign = kredit).
+                             5) petakan design system nyata → catat CELAH →
+                                serahkan; eksekusi kode tetap di Tahap 5
+                             ⚠️ Butuh problem brief dari langkah 4. Belum ada →
+                                jalankan /idea-clarifier dulu; JANGAN wawancara
+                                ulang dari nol.
+                             ⚡ Perbaikan piksel/token (1px, warna salah) →
+                                lewati prosedur ini, langsung perbaiki.
+5. Mockup /superdesign ⭐ → SAAT INI: user butuh melihat, belum membaca.
+                             Kanvas tempat artefak langkah 4c diletakkan.
+                             TIDAK ADA lagi pilihan A/B — cuma /superdesign.
+                             TANYA DULU: "Mau desain apa?" (satu pertanyaan
+                             terbuka, jangan usulkan opsi). Lalu tanya:
+                             "Desain di canvas ATAU langsung implementasi UI?"
+                             → preflight CLI → login → init → design system
+                             → create-project → iterate-design-draft
+                             → serahkan tautan canvas:/preview: (27.4)
+                             ⚠️ Tidak mengirim --model (MODEL-POLICY.md).
+                             ⚠️ Tiap variasi = kredit; jumlahnya xcode yang
+                             tentukan, bukan agent.
+6. User setuju mockup     → tautan draf + ringkasan arah desain jadi
+                             LAMPIRAN wajib BLUEPRINT (audit trail).
+                             🔴 Draf canvas = SPESIFIKASI, BUKAN kode.
+                             `get-design --output` hanya untuk dibaca;
+                             builder tetap yang menulis kode (§27.4).
 7. /taste  ⭐ (read only)  → jika ada halaman marketing/landing: minta
                              "Design Read" satu baris sejak sekarang
                              ("Reading this as: ...") → catat di BLUEPRINT
                              agar arah desain terkunci sejak Tahap 3
+7b. FEATURE MAP (P1.1)    → /prd-generator bikin docs/FEATURE-MAP.MD LEBIH DULU:
+                             node module · entity · integration + edge berlabel
+                             → PRD (user story/API/data/tugas) DITURUNKAN dari
+                               graf itu; blok Mermaid di PRD = mind map yang SAMA
+                             (P3.5 — TANPA skill baru). Node orphan → alasan.
+                             🔴 Dilarang mengarang node; ragu → satu pertanyaan.
 ```
 
 **Mengapa mockup di Tahap 2?** Menyetujui gambar 10x lebih murah daripada memperbaiki kode (OpenSpec: *review specs, not code*). Mockup = spesifikasi visual termurah.
@@ -156,7 +224,7 @@ LAPIS 0 — ROUTER (selalu aktif)
                              constraints.reviewed.json → render peta HTML
                              → peta = "architect pack visual": user MELIHAT
                              modul, aturan, dan keterkaitannya sebelum
-                             build (paralel pen-design di Tahap 2, tapi
+                             build (paralel /superdesign di Tahap 2, tapi
                              untuk arsitektur — bukan mockup UI)
 13. /state-keeper         → catat: perencanaan selesai
 ```
@@ -196,6 +264,9 @@ LAPIS 0 — ROUTER (selalu aktif)
     │ Docs / artikel                              → /impeccable   │
     │   mode Read (struktur untuk pemahaman)                      │
     └────────────────────────────────────────────────────────────┘
+    ⚠️ Redesign BESAR (bukan perbaikan kecil) → /proses-desain DULU
+       (GERBANG 1 + audit + benchmark + GERBANG 2), lalu /superdesign.
+       Cuma /superdesign yang punya canvas.
     Alur impeccable per permukaan: shape (rencana) → build bersama
     coach → critique (review heuristik) → polish → harden.
 
@@ -209,6 +280,20 @@ LAPIS 0 — ROUTER (selalu aktif)
       - ⚠️ Buktikan error tes MASUK dashboard, lalu hapus
     → langkah lengkap: Bab 29 (Langkah 4-6)
     → Fitur tanpa telemetri (retry/queue/external call) = RED FLAG dry run
+
+19c. /transitions-dev 📦 — SAAT MEMBANGUN UI BERMOTION
+    → tombol/modal/dropdown/tab/toast/skeleton/badge/checkmark → pilih
+      transisi dari Quick reference → tempel CSS + hook HTML + JS
+    → WAJIB pertahankan blok @media (prefers-reduced-motion: reduce)
+    → tuning timing/easing yang sudah ada → /transitions-polish 📦
+      (transitions review → transitions polish; jangan ubah tanpa konfirmasi)
+
+19d. /better-interface 📦 — REVIEW UI SEBELUM ACCEPTANCE (read-only)
+    → 8 skill better-*: better-interface merutekan ke 7 domain berurutan
+      (accessibility → layout → writing → typography → colors → ui → motion)
+    → output: tabel temuan path:line + severity + verdict (review-format.md)
+    → TIDAK mengubah kode; perbaikan lewat /ai-coding-coach → ulang review
+    → ⚠️ tanpa 7 domain better-* → domain ditandai Not reviewed
 ```
 
 ### TAHAP 6 — Verifikasi, Keamanan, Deploy
@@ -254,61 +339,135 @@ LAPIS 0 — ROUTER (selalu aktif)
 
 ---
 
-## 27.4 Aturan Batin 5 Skill Pendukung (+ 1 Alat Produksi)
+## 27.4 Aturan Batin 6 Skill Pendukung (+ 1 Alat Produksi)
 
-> ⚠️ **Satu slot, dua pilihan.** `/pen-design` dan `/stitch-design` menempati
-> **slot Tahap 2 yang sama**. Pilih **salah satu per sesi** — jangan dua-duanya.
-> **Agent WAJIB bertanya** mana yang dipakai; tidak boleh memilih sendiri
-> (polling ada di §27.4 `/stitch-design`).
+> ✅ **Satu skill desain aktif (13 Nov 2026).** `/superdesign` menggantikan
+> `/pen-design` **dan** `/stitch-design`. Keduanya **NONAKTIF**: foldernya tetap
+> ada di disk, tapi dikeluarkan dari `SKILLS` di `tools/sync-skill-workflow.py`
+> (34 skill) dan TIDAK boleh dipanggil di alur baru. Tidak ada lagi "pilih A
+> atau B". Yang tetap ditanyakan agent: **apa yang mau didesain** — bukan
+> **skill mana**.
 >
 > 🛠️ Blok terakhir di bagian ini (`/sentry`) adalah **alat**, bukan skill — tapi
 > aturannya ditulis dengan bentuk yang sama supaya gampang dirujuk.
 
-### /pen-design (MCP Pencil / pen.dev CLI)
+### /proses-desain (prosedur desain — 2 gerbang berhenti)
+
+> ➕ **11 Des 2026.** Skill ke-24 (Lapis 2). Diadaptasi dari `design-process`
+> (`julianromli/ai-skills`, **tanpa berkas LICENSE** → ditulis ulang dalam Bahasa
+> Indonesia, bukan salinan). Bukan skill desain baru: kanvas tetap `/superdesign`,
+> kode tetap `/ai-coding-coach`.
 
 ```
-KAPAN  : Tahap 2 (mockup pra-coding) dan saat user berkata "buatkan
-         visual/mockup/design untuk..."
-BUTUH  : pen CLI (npm i -g @pen.dev/cli) + auth (pen status/login)
-OUTPUT : file .pen → export gambar → references/mockups/
-ATURAN : Mockup BUKAN kode. Jangan pernah membiarkan mockup menjadi
-         implementasi — ia lampiran BLUEPRINT, builder yang menulis kode.
-BATAL  : Proyek tanpa UI; perubahan kecil pada UI existing (edit langsung).
+KAPAN  : Tahap 2 langkah 4c SEBELUM mockup · redesign BESAR di Tahap 5.
+         Saat yang harus diputuskan adalah STRUKTUR UI, bukan warna/piksel.
+BUTUH  : problem brief dari /idea-clarifier + kanvas. Kanvas = /superdesign;
+         kalau xcode menyebut tool lain secara eksplisit, ikuti itu dan
+         catat satu baris kemampuan yang tidak ada. Tanpa login/internet →
+         kanvas darurat HTML statis, dan KATAKAN itu kanvas darurat.
+OUTPUT : 5 artefak — Problem Brief dikonfirmasi · audit keadaan hari ini ·
+         benchmark bersumber · tabel trade-off + rekomendasi 2 kalimat ·
+         daftar CELAH design system. Di kanvas bagian `01`–`04` + ringkasan
+         di chat. Ringkasan chat saja tidak sah.
+ATURAN : 🔴 GERBANG 1 TIDAK BOLEH DILEWATI — termasuk oleh mode cepat
+         (langkah 4b). ASUMSI ≠ persetujuan. Tanpa konfirmasi eksplisit:
+         tulis `GERBANG 1: TIDAK DIKONFIRMASI` lalu BERHENTI.
+         🔴 GERBANG 2: jangan memoles atau menulis kode sebelum xcode
+         memilih arah (atau campuran arah).
+         🔴 Jumlah arah = keputusan xcode. Tiap variasi /superdesign = kredit.
+         🔴 Draf kanvas = SPESIFIKASI. Eksekusi kode milik /ai-coding-coach.
+         🔴 Jangan menimpa/memindahkan/menghapus frame, pages, atau token
+         milik xcode. Bersih-bersih hanya untuk draf sendiri.
+LARANG : Jangan dipakai untuk bug visual (1px, token salah) — langsung
+         perbaiki; jangan mewawancarai ulang dari nol (baca brief yang ada);
+         jangan menggambar arsitektur (itu /birdview); jangan memilih model
+         atau mengirim opsi model (`MODEL-POLICY.md`).
+BATAL  : Backend-only; satu permukaan tanpa keputusan struktur; perbaikan
+         piksel; brief belum ada (jalankan /idea-clarifier dulu).
 ```
 
-### /stitch-design (Google Stitch) — ALTERNATIF /pen-design
+### /superdesign (Superdesign — skill + canvas cloud)
 
-> ➕ Ditambahkan 7 Okt 2026. **Bukan tambahan, tapi pilihan kedua di slot yang sama.**
+> ➕ **13 Nov 2026.** Menggantikan `/pen-design` **dan** `/stitch-design`.
+> Riset: `riset-superdesign-skill.md`. Sumber: `github.com/superdesigndev/superdesign-skill`
+> (MIT, plugin `0.6.0`) + `@superdesign/cli` `0.14.0` di registry npm.
 
 ```
-KAPAN  : Tahap 2 — sama persis dengan /pen-design. PILIH SALAH SATU, jangan dua-duanya.
-         Pakai /stitch-design kalau: butuh HTML (bukan sekadar gambar PNG),
-         pen.dev tidak tersedia, atau butuh design system (DESIGN.md) sekaligus.
-BUTUH  : stitch CLI (@google/stitch) + auth (`stitch login` — OAuth browser)
-         atau STITCH_API_KEY. Kredensial JANGAN pernah masuk repo.
-OUTPUT : HTML per-screen + screenshot PNG + assets/ → references/mockups/<slug>/
-ATURAN : 🔴 HTML Stitch = LAMPIRAN BLUEPRINT, BUKAN implementasi.
-         Ini lebih berbahaya daripada /pen-design, karena Stitch menghasilkan
-         HTML nyata yang menggoda untuk di-copy langsung. JANGAN copy-paste.
-         Pakai HTML-nya sebagai SPESIFIKASI (struktur, hierarki, komponen).
-         Builder tetap yang menulis kode.
-         DILARANG memilih modelId — serahkan ke default atau tanya xcode
-         (MODEL-POLICY.md).
-LARANG : Jangan taruh di Tahap 3.5 (itu /birdview) atau Tahap 5 (/impeccable).
-BATAL  : Proyek tanpa UI; perubahan kecil UI existing;
-         kalau /pen-design sudah dipakai di sesi ini.
+KAPAN  : Tahap 2 (mockup pra-coding) · Tahap 5 saat redesign BESAR halaman
+         existing · presentasi · poster/grafis · menyusun atau mengekstrak
+         design system. Dipakai saat user butuh MELIHAT, belum membaca.
+BUTUH  : folder skill `skills/superdesign/` (terpasang di freebuff, agy,
+         opencode, WorkBuddy) + `npx --yes @superdesign/cli@latest`
+         + `superdesign login` (OAuth browser, sekali) + internet.
+OUTPUT : draf HTML di canvas cloud + `.superdesign/design-system.md`
+         + `.superdesign/init/` (6 berkas) + `.superdesign/resume.json`.
+         Tautan `canvas:` dan `preview:` DIBACA DARI OUTPUT CLI — jangan
+         dirakit sendiri, karena id-nya dibuat server.
+ATURAN : 🔴 Draf canvas = SPESIFIKASI, BUKAN kode. Builder tetap yang
+         menulis kode; `get-design --output` hanya untuk dibaca.
+         🔴 DILARANG menjalankan `list-models` atau mengirim `--model`.
+         Pakai model yang sedang dipakai; kalau perlu ganti, xcode yang
+         mengganti MANUAL (`MODEL-POLICY.md`). Draf memang di-generate
+         server memakai default backend — agent tidak memilihnya.
+         🔴 Setiap variasi `--mode branch` memakai KREDIT. Default 2;
+         jumlahnya keputusan xcode. Gambar/video: quote dulu, jalankan
+         `confirm-generation` HANYA setelah xcode menyetujui harga.
+         🔴 Agent WAJIB tanya "mau desain apa?" (satu pertanyaan terbuka),
+         lalu "desain di canvas ATAU langsung implementasi UI?".
+LARANG : Jangan taruh di Tahap 3.5 (itu /birdview); jangan menimpa
+         /impeccable mode Operate untuk perbaikan UI kecil.
+BATAL  : Proyek tanpa UI; perubahan kecil (edit langsung); tanpa akun,
+         tanpa login, tanpa internet; proyek berisi rahasia (konteks kode
+         dikirim ke server pihak ketiga).
 ```
+
+**Cara live preview bekerja — dijelaskan dari nol:**
+
+```
+Agent (opencode / agy / freebuff / WorkBuddy)
+   │  menjalankan CLI
+   ▼
+server superdesign.dev ── buat draf HTML ──► CANVAS di browser xcode
+                                              ▲
+   output CLI:  canvas:  https://superdesign.dev/teams/<id>/projects/<id>
+                preview: https://superdesign.dev/preview/draft/<id>
+                                              │
+   tambah ?live=1 pada URL canvas ───────────┘ draf muncul SAAT digenerate
+```
+
+- **BUKAN `localhost`.** Tidak ada server lokal yang jalan di komputer xcode.
+  Yang "live" adalah halaman web milik Superdesign; `?live=1` membuat draf
+  bermunculan tanpa refresh. `create-project` membuka browser otomatis.
+- **Yang bisa disimpan lokal:** `get-design --draft-id <id> --output ./design.html`
+  = ekspor HTML **statis**. Bisa dibuka di preview lokal, tapi tidak
+  memperbarui diri dan bukan canvas.
+- **Jalur tanpa kredit:** `import-design-draft` memasukkan HTML yang ditulis
+  model xcode sendiri ke canvas. Bisa dipadukan dengan `/impeccable`.
+- Belum login → skill tetap bisa DIBACA, tapi **tidak ada preview**. Jangan
+  pernah mengklaim "live preview jalan" tanpa tautan nyata dari output CLI.
 
 **Cara agent bertanya (Tahap 2):**
 
 ```
-Mockup Tahap 2 — mau pakai yang mana?
-  A. /pen-design     → file .pen, hasil export GAMBAR. Ringan, cepat.
-  B. /stitch-design  → HTML + screenshot + DESIGN.md. Lebih berat,
-                       tapi agent bisa BACA strukturnya, bukan menafsir gambar.
-Default kalau xcode tidak memilih: A (jalur yang sudah terbukti).
-Selalu tanya — jangan pilih sendiri.
+"Mau desain apa? (halaman, komponen, atau alur — sebutkan saja)"
+   → tunggu jawaban; JANGAN usulkan daftar ide.
+"Desain di canvas Superdesign, atau langsung implementasi UI?"
+   → tunggu jawaban.
+"Mau berapa variasi? (default 2; tiap variasi = kredit)"
+   → tunggu angka dari xcode.
 ```
+Tidak ada lagi pertanyaan "pakai skill desain yang mana" — cuma satu yang aktif.
+
+### ⛔ NONAKTIF — `/pen-design` & `/stitch-design`
+
+> Keputusan xcode 13 Nov 2026: **hanya `/superdesign` yang dipakai**. Kedua
+> folder skill **tetap ada di disk** (tidak dihapus, tidak diubah), tetapi
+> **dikeluarkan dari `SKILLS`** di `tools/sync-skill-workflow.py` sehingga tidak
+> lagi disinkronkan maupun diverifikasi. Jangan dipanggil di alur baru.
+> Riwayat aturan lama (`.pen` → gambar; HTML Stitch = lampiran BLUEPRINT,
+> dilarang memilih `modelId`) tercatat di changelog bawah dan
+> `riset-stitch-cli-mcp-sdk.md`. Mengaktifkan lagi = keputusan xcode,
+> bukan keputusan agent.
 
 ### /taste
 
@@ -449,6 +608,20 @@ ATURAN: TIDAK BOLEH menulis fix SEBELUM akar masalah terbukti.
 
 **Catatan khusus `constraint-driven-development` (Tahap 3.4b):** skill interview — blok Caveman ditempel dengan **Interview Exception O-CDD-1** (tercatat di `skills-vendor/OVERRIDES.md`): interview 4 pertanyaan & verdict block/warn per dimensi selalu ditulis JELAS PENUH; hanya laporan rutin yang terse. Aturan bawaan skill tetap berlaku penuh: *"This file does not get weakened to make a change pass."* CONSTRAINTS.md hanya berubah lewat keputusan manusia. Dependensi wajib: `references/floor-guard.md` (ikut disalin ke semua lokasi). Terdaftar di `skills-lock.json`.
 
+**Tambahan 15 Des 2026 — 10 skill verbatim untuk review UI & motion:**
+
+| Skill | Sumber | Peran dalam pipeline | Pemetaan bab |
+|---|---|---|---|
+| `better-interface` + 7 domain `better-*` (`better-accessibility` · `better-layout` · `better-writing` · `better-typography` · `better-colors` · `better-ui` · `better-motion`) | **jakubkrehel/skills** (MIT) | Review UI holistik **read-only**: scope → recon (framework, token, standar proyek) → 7 domain berurutan → verifikasi yang bisa diverifikasi → satu tabel temuan `path:line` + severity HIGH/MEDIUM/LOW (13 *escalation trigger* = HIGH otomatis) → verdict. Beda dengan `/impeccable`: impeccable **mengubah** (polish/harden), better-interface **menilai tanpa mengubah** | Tahap 6a (sebelum acceptance), Bab 8, 12 |
+| `transitions-dev` | **Jakubantalik/transitions.dev** (lisensi custom) | Implementasi 36 transisi CSS siap pakai (`t-*`, token `--duration-*`/`--ease-*`, guard `prefers-reduced-motion`), 38 file referensi + `_root.css`. Perintah: `transitions reveal` · `review` · `apply` · `refine` | Tahap 5, Bab 8 |
+| `transitions-polish` | **Jakubantalik/transitions.dev** (lisensi custom) | Tuning motion yang sudah ada ke skala token (durasi · jarak · skala · blur · easing) + aturan open/close, hover in/out, stagger, delay. `transitions review` (lapor) → `transitions polish` (terapkan) | Tahap 5–6, Bab 8 |
+
+**Aturan pakai (keputusan xcode 15 Des 2026):**
+- `better-interface` **wajib 8 skill** — tanpa 7 domain `better-*` ia menandai semua domain `Not reviewed`. `interface-review` (review PR/branch, `disable-model-invocation: true`) **TIDAK diinstal** — langkah 2 better-interface yang merujuknya dilewati; review perubahan dilakukan dengan better-interface pada scope layar yang diminta.
+- `transitions-dev` + `transitions-polish` **tidak butuh akun/kredit** — beda dengan `/superdesign`. Keduanya hanya CSS/JS yang ditempel ke proyek; `npx transitions-dev` opsional.
+- **Lisensi `transitions.dev`:** gratis untuk proyek personal & komersial, boleh dimodifikasi — **dilarang** mendistribusikan ulang library ini sebagai library/kit pesaing. Disimpan verbatim di `skills-vendor/` (repo privat).
+- ⚠️ **`transitions-dev` description 1797 char > batas spec Agent Skills 1024 char.** Validator repo melaporkan **HARD**; agen yang menegakkan batas spec bisa menolak skill diam-diam. **Keputusan xcode: biarkan verbatim** — tidak dipangkas. Jika suatu saat skill tidak termuat, pangkas description di salinan sebar + catat override di `skills-vendor/OVERRIDES.md`.
+
 ---
 
 ## 27.4c Task Gate & Bootstrap — Hasil Riset Harness Engineering (Sep 2026)
@@ -535,7 +708,10 @@ IDE ─────────────────────────�
  ├─ /scaffolder ...................... folder + template
  ├─ /constitution .................... aturan proyek
  ├─ /idea-clarifier .................. problem brief
- ├─ /pen-design ...................... mockup → setuju dulu, kode kemudian
+ ├─ /proses-desain ................... kunci masalah [GERBANG 1] → audit layar
+ │                                      nyata → benchmark → arah + trade-off
+ │                                      [GERBANG 2] → celah design system
+ ├─ /superdesign ..................... canvas + live preview → setuju dulu, kode kemudian
  ├─ /prd-generator / /tech-stack-advisor / /entity-modeler / /module-planner
  ├─ /constraint-driven-development ... quality contract → CONSTRAINTS.md
  │                                      (gate ditegakkan mesin, bukan niat)
@@ -545,8 +721,11 @@ IDE ─────────────────────────�
  ├─ /ai-coding-coach ................. dry run → approve → build
  │    ├─ UI marketing ................ /taste
  │    ├─ UI produk/dashboard ......... /impeccable (shape→critique→polish→harden)
+ │    ├─ motion / transisi ........... /transitions-dev (+ /transitions-polish)
  │    └─ instrumentasi ............... /observability-and-instrumentation
  │                                      + /sentry (Bab 29) — DIBERSAMA build
+ ├─ /better-interface ............... review UI read-only → temuan path:line + severity
+ │                                      (8 skill better-*) sebelum acceptance
  ├─ /acceptance-runner ............... fresh context + bukti
  │    └─ bukti visual ................ /browser-skill
  ├─ /security-dependency-auditor ..... tool nyata, gate severity
@@ -567,10 +746,11 @@ SAAT ADA BUG:
    → /state-keeper + perbarui runbook
 ```
 
-**Tiga kesalahan yang paling sering:**
+**Empat kesalahan yang paling sering:**
 1. Membangun UI tanpa memilih skill desain dulu → hasilnya slop. Pilih `/taste` ATAU `/impeccable` sebelum baris kode pertama.
 2. Menyetujui "selesai" tanpa bukti browser → pakai `/browser-skill` untuk kriteria visual, selalu.
-3. Mockup dianggap kode → mockup adalah lampiran BLUEPRINT, bukan implementasi.
+3. Draf canvas dianggap kode → draf adalah lampiran BLUEPRINT, bukan implementasi.
+4. Melompati GERBANG 1 `/proses-desain` "supaya cepat" → desain yang rapi untuk masalah yang salah. Mode cepat (4b) mengizinkan ASUMSI, **bukan** melewati gerbang.
 
 ---
 
@@ -589,6 +769,28 @@ REVISI FITUR    → idea-clarifier mini (KEEP/CHANGE/REMOVE)
 GANTI FITUR X→Y → 2 sprint: dekomisi X (pack ringkas) lalu sprint Y
 BUG KECIL/TYPEO → fix langsung + log STATE.MD (tanpa sprint)
 ```
+
+---
+
+### 27.5c Revisi PRD pra-build (P2.4 — 29 Nov 2026)
+
+**MULAI:** xcode memberi instruksi revisi **tertulis** sebelum sprint disusun.
+
+**SELESAI:** kriteria yang bisa diperiksa — diff tertulis + persetujuan eksplisit +
+PRD dan `docs/FEATURE-MAP.MD` sinkron + catatan `DECISIONS.MD` + checklist ulang hijau.
+
+```
+1. /prd-generator → tampilkan diff  <lama> → <baru>  + alasan satu kalimat.
+2. TUNGGU persetujuan eksplisit. Tanpa "setuju" → JANGAN menimpa file apa pun.
+3. Setuju → perbarui PRD DAN docs/FEATURE-MAP.MD bila node/edge ikut berubah;
+   catat DECISIONS.MD (tanggal / keputusan / alasan / dampak).
+4. Ulang verification checklist + cross-artifact check.
+```
+
+🔴 **Beda dengan 27.6:** 27.5c = revisi **PRD sebelum build**. 27.6 = revisi **fitur saat
+development**. Kalau build sudah jalan → STOP, pakai 27.6.
+🔴 DILARANG mengubah requirement diam-diam (AGENTS.MD §4). DILARANG menyertakan `--model`
+atau memilih model (`MODEL-POLICY.md`) — revisi tidak pernah menyentuh kebijakan model.
 
 ---
 
@@ -614,8 +816,8 @@ kebutuhan baru. Aturan emasnya (Bab 8.7 Tahap 6.5 + Bab 17 #5):
 3. Perencanaan mini (right-sized — pakai yang relevan saja):
    butuh data baru?          → /entity-modeler
    endpoint/UI baru?         → /tech-stack-advisor + /module-planner
-   ada UI?                   → mockup dulu (murah) — pilih /pen-design
-                               ATAU /stitch-design, tanya xcode dulu
+   ada UI?                   → /superdesign dulu; tanya xcode mau desain apa
+                               (pen-design & stitch-design NONAKTIF)
    PRD mini (1 halaman cukup)→ /prd-generator
 
 4. /sprint-planner
@@ -780,9 +982,12 @@ baru, hormati kontrak folder (tabel 25.4).
 ### 27.7.4 Catatan Khusus Antar Tool
 
 ```
-1. SKILL = FILE PROMPT, bukan milik satu tool. Salin folder skills
-   ke dalam proyek agar semua agent bisa memanggilnya, mis.:
-   .opencode/skills/  .claude/skills/  .agents/skills/
+1. SKILL = FILE PROMPT, bukan milik satu tool. Pakai pemetaan TETAP (P1.2):
+   .agents/skills/ ....... default lintas agent (freebuff, agy, agen .agents lain)
+   .claude/skills/ ....... Claude Code; CLAUDE.md tipis berisi `@AGENTS.md`
+   .opencode/skills/ ..... OpenCode (struktur bawaan agent itu)
+   Bukan "mis.", dan JANGAN salin 34 skill global ke dalam proyek — itu urusan
+   SINKRONISASI-SKILL.md di level sistem, bukan manifest proyek.
 2. Aturan spesifik tool → file adapter per tool (CLAUDE.MD /
    CODEX.MD, Bab 6.1); AGENTS.MD tetap router lintas-tool.
 3. JANGAN "menghidupkan kembali" konteks dengan paste history
@@ -1037,5 +1242,69 @@ eksplisit) · langkah 25 (loop insiden pasca-production) · 27.4 (aturan batin `
 Fakta kunci: paket Developer **gratis selamanya** (5k error/bln) · kuota lewat = **data
 dibuang, bukan ditagih** · MCP `https://mcp.sentry.dev/mcp` · self-hosted butuh 16 GB RAM
 → tidak disarankan. Riset: `riset-sentry.md`))
-**📚 Referensi utama:** Bab 8, 10, 12, 13, 14, 22, 25, 26 + **Bab 29 (Sentry)** + SKILL.md asli dari taste-skill, impeccable, browser-skill, pen-design, stitch (Google Stitch) + skill otentik dari addyosmani/agent-skills dan obra/superpowers (27.4b)
+**📅 13 Nov 2026 — `/superdesign` menggantikan dua skill desain.** Keputusan xcode:
+`/superdesign` (`superdesigndev/superdesign-skill`, MIT) jadi **satu-satunya skill desain aktif**
+di alur; `/pen-design` + `/stitch-design` **NONAKTIF** (folder tetap ada, dikeluarkan dari
+`SKILLS` di `tools/sync-skill-workflow.py` → daftar workflow **24 → 23 skill**). Perubahan:
+27.1 (Lapis 2) · 27.2 (baris routing + legenda ⛔) · 27.3 Tahap 2 langkah 5–6, Tahap 3.5
+catatan paralel, Tahap 5 langkah 18 · 27.4 (aturan batin `/superdesign` + blok NONAKTIF) ·
+27.5 cheat sheet & tiga kesalahan · 27.6.1 perencanaan mini · referensi. **Override
+`MODEL-POLICY.md` yang mengikat:** agent DILARANG `list-models`/`--model`; pakai model yang
+sedang dipakai, xcode mengganti manual kalau perlu (draf canvas di-generate server dengan
+default backend). **Sebaran:** hanya 4 agent — freebuff (`.agents`), agy (`.gemini/config`,
+junction), opencode (`.config/opencode`), WorkBuddy (`.workbuddy-ai`) — lewat `SKILL_LOCS`
+di skrip sync; 22 skill lain tetap 11 lokasi. **Live preview = canvas cloud** `?live=1`,
+bukan localhost. ⚠️ Kredit generasi + kuota/harga belum terverifikasi (butuh login);
+is #51 WAF 403 masih terbuka. Riset: `riset-superdesign-skill.md`.
+
+**📅 29 Nov 2026 — P1–P3 dari perbandingan dotMD.id (xcode menyetujui implementasi).**
+Riset: `riset-dotmd-id.md`. Lima poin masuk ke **SKILL.md pemiliknya DAN Bab 27**
+(bukan cuma dokumen — preseden kegagalan mode DRY RUN):
+
+- **P1.1 / P3.5 → `/prd-generator`:** `docs/FEATURE-MAP.MD` (node `module`/`entity`/
+  `integration` + edge berlabel) jadi **sumber tunggal**. PRD, Rencana Tugas Awal,
+  dan blok Mermaid **diturunkan dari graf yang sama**. Mind map = render graf itu,
+  **tanpa skill baru** (27.3 langkah 7b).
+- **P1.2 → `/scaffolder`:** `SKILLS.MD` (manifest **proyek ini**, bukan 23 skill global)
+  + `FIRST-PROMPT.MD` + pemetaan tetap `.agents/skills` · `.claude/skills` (`@AGENTS.md`)
+  · `.opencode/skills`. Kata "mis." di 27.7.4 diganti aturan.
+- **P2.3 → `/idea-clarifier`:** mode cepat 4 opsi; jawaban `Generate` ditulis sebagai
+  **ASUMSI**, bukan keputusan. Interview penuh tetap wajib untuk uang nyata/multi-user/
+  data sensitif (27.3 langkah 4b).
+- **P2.4 → `/prd-generator` + 27.5c:** revisi PRD pra-build = diff → persetujuan
+  eksplisit → `DECISIONS.MD`. Beda dengan 27.6 (revisi fitur saat development).
+
+🔴 Tidak ada perubahan pada daftar 23 skill, `MODEL-POLICY.md`, atau sebaran
+`superdesign` (tetap 4 agent). Skill yang berubah disinkronkan ke **11 lokasi termasuk
+`~/skills` global**; verifikasi wajib
+`OK: 23 skill workflow, 246 pasangan skill×lokasi identik.`
+
+**📅 11 Des 2026 — `/proses-desain` = skill ke-24 (Lapis 2): prosedur desain 2 gerbang.**
+Keputusan xcode. Diadaptasi dari `design-process` (`julianromli/ai-skills`; repo **tanpa
+berkas LICENSE** → ditulis ulang dalam Bahasa Indonesia, **bukan salinan**). Daftar
+workflow **23 → 24 skill**; verifikasi **246 → 257 pasangan** = (23 × 11) + (1 × 4).
+Perubahan: 27.1 (Lapis 2 jadi 6 skill) · 27.2 (baris routing + catatan kanvas) ·
+27.3 Tahap 2 langkah **4c** (sebelum mockup) & Tahap 5 langkah 18 · 27.4 (aturan batin
+`/proses-desain`) · 27.5 cheat sheet + kesalahan ke-4.
+
+Empat penyesuaian wajib (bentrok dengan aturan repo yang sudah ada):
+
+1. **Deteksi kanvas dibuang.** design-process menyuruh mendeteksi Paper/Wonder/pen.dev/
+   Figma MCP — bertabrakan dengan keputusan 13 Nov 2026. Kanvas = `/superdesign`; tool
+   lain hanya kalau xcode menyebutnya eksplisit.
+2. **Tidak mewawancarai ulang.** Langkah 1 hanya melengkapi 5 hal khas desain dari
+   problem brief `/idea-clarifier` (pengguna, masalah, JTBD, tanda berhasil, non-goal).
+3. **GERBANG 1 menang atas mode cepat (4b).** ASUMSI ≠ persetujuan. Tanpa konfirmasi
+   eksplisit → tulis `GERBANG 1: TIDAK DIKONFIRMASI` lalu berhenti.
+4. **Jumlah arah = keputusan xcode**, bukan 3 tetap — tiap variasi `/superdesign`
+   memakai kredit (27.4).
+
+Eksekusi kode tetap milik `/ai-coding-coach`; draf kanvas = **spesifikasi**. Nilai yang
+ditambal: audit layar nyata + benchmark konvensi + tabel trade-off — tiga hal yang
+sebelumnya tidak ada di Tahap 2.
+
+**📅 15 Des 2026 — 10 skill verbatim pihak ketiga (Lapis 3): review UI + motion.**
+Keputusan xcode. Dua sumber: `jakubkrehel/skills` (**MIT**, 14k★) → `better-interface` + 7 domain `better-*`; `Jakubantalik/transitions.dev` (lisensi custom, 6.9k★) → `transitions-dev` + `transitions-polish`. Daftar workflow **24 → 34 skill**; verifikasi **257 → 367 pasangan** = (33 × 11) + (1 × 4). Sumber verbatim: `skills-vendor/<nama>/` → `~/.agents/skills/` → 11 lokasi; terdaftar di `skills-lock.json`. Perubahan: 27.1 (Lapis 3 jadi 14) · 27.2 (3 baris routing + legenda) · 27.3 Tahap 5 langkah **19c** (transitions) + **19d** (better-interface sebelum acceptance) · 27.4b (tabel + aturan pakai) · 27.5 cheat sheet. **Tidak** masuk: `interface-review` (dirujuk better-interface langkah 2 — user-invoked, tidak diinstal). ⚠️ `transitions-dev` description 1797 char > batas spec 1024 — validator HARD; keputusan xcode: **biarkan verbatim**.
+
+**📚 Referensi utama:** Bab 8, 10, 12, 13, 14, 22, 25, 26 + **Bab 29 (Sentry)** + SKILL.md asli dari **superdesign** (MIT), taste-skill, impeccable, browser-skill + skill NONAKTIF pen-design, stitch (Google Stitch) + `design-process` (julianromli/ai-skills, tanpa LICENSE — ditulis ulang) + skill otentik dari addyosmani/agent-skills dan obra/superpowers (27.4b) + jakubkrehel/skills (MIT) dan Jakubantalik/transitions.dev (lisensi custom) (27.4b) + `riset-superdesign-skill.md` + `riset-dotmd-id.md`
 **🎯 Tujuan:** Panduan operasional harian: ritel semua skill — utama, pendukung, skill otentik pihak ketiga, dan router — dari ide sampai aplikasi dipantau di production, termasuk alur bug fix, handoff antar AI agent, jalur adopsi untuk proyek existing (27.8), dan Mode Belajar untuk pembelajar arsitektur (27.9 → Bab 28)

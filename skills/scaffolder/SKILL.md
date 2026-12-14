@@ -3,8 +3,9 @@ name: scaffolder
 description: >-
   Creates the complete Architect-Builder project scaffold: folder structure,
   AGENTS.MD router, STATE.MD, DECISIONS.MD, DOMAIN.MD, RISKS.MD, QUESTIONS.MD,
-  FILE-INVENTORY.MD, docs/, planning/sprints/, architect-packs/ — every file
-  pre-filled with its minimal template. Use at the very start of a new project,
+  FILE-INVENTORY.MD, SKILLS.MD, FIRST-PROMPT.MD, docs/, planning/sprints/,
+  architect-packs/, .agents/skills/, .opencode/skills/ — every file pre-filled
+  with its minimal template. Use at the very start of a new project,
   BEFORE idea-clarifier or any planning. NOT for filling in technical decisions
   or writing application code.
 license: MIT
@@ -51,15 +52,33 @@ Never leave a file empty. Minimum content per file:
 - **RISKS.MD** → format header only (probability / impact / mitigation).
 - **QUESTIONS.MD** → format header only (OPEN/CLOSED status).
 - **FILE-INVENTORY.MD** → empty inventory table.
+- **SKILLS.MD** → skill aktif **proyek ini** (bukan daftar 34 skill global).
+  Tabel kosong + aturan "satu skill = satu folder" — isi setelah `/idea-clarifier`.
+- **FIRST-PROMPT.MD** → satu blok prompt pembuka untuk chat builder; baca
+  `AGENTS.MD`, `STATE.MD`, `DECISIONS.MD`, `SKILLS.MD`. Kalau sprint sudah ada,
+  tambahkan `HANDOFF-PROMPT.MD` + blok bootstrap-nya.
 - **docs/** → placeholder headers for ARCHITECTURE, DATA-MODEL, API, PERMISSIONS, VALIDATION.
 - **planning/sprints/sprint-001/** → create the directory only. Sprint pack
   documents are produced later by `/sprint-planner`.
-- **architect-packs/, .claude/, references/, src/** → directories only.
+- **architect-packs/, references/, src/** → directories only.
+
+### Step 2b: Pemetaan folder skill per agent (P1.2 / Bab 27.7.4)
+
+Buat ketiga folder ini dan **pakai aturan yang sama persis**:
+
+- `.agents/skills/` → default lintas agent (freebuff, agy, agen `.agents` lain).
+- `.claude/skills/` → Claude Code; `CLAUDE.md` hanya berisi `@AGENTS.md`, jangan
+  duplikasi isi router.
+- `.opencode/skills/` → OpenCode; struktur folder bawaan agent itu.
+
+Satu skill = satu folder. Jangan menyalin 34 skill global ke dalam proyek; itu
+urusan `SINKRONISASI-SKILL.md` di level sistem, bukan level proyek.
 
 ### Step 3: Report
 
 List everything created. State explicitly what was intentionally left unfilled
-(all technical decisions) and which skill owns each next step.
+(all technical decisions), which skill owns each next step, and that `SKILLS.MD`
+is still empty until `/idea-clarifier` and `/sprint-planner` choose skills.
 
 ## Rules
 
@@ -67,6 +86,8 @@ MUST:
 - Fill every file with its minimal template (method Bab 6–7)
 - Make AGENTS.MD the complete router: read order + builder rules
 - Adapt CLAUDE.MD / CODEX.MD to the user's builder tool
+- Create `SKILLS.MD` + `FIRST-PROMPT.MD` with the minimal templates above
+- Create all three skill folders with the fixed mapping in Step 2b
 
 MUST NOT:
 - Create files outside the standard structure
@@ -81,6 +102,8 @@ MUST NOT:
 | Pre-fill STATE.MD with a sprint plan | Leave the sprint table empty — `/sprint-planner` owns that |
 | Choose a database or framework "to save time" | Stop — `/tech-stack-advisor` decides |
 | Create extra "nice to have" files | Stop — only the standard structure |
+| Fill `SKILLS.MD` with the 23 global skills | Stop — project manifest only; global sync is separate |
+| Choose a model or stack "to save time" | Stop — `MODEL-POLICY.md` + `/tech-stack-advisor` |
 | Start asking discovery questions yourself | Stop — hand off to `/idea-clarifier` |
 
 ## Next Step

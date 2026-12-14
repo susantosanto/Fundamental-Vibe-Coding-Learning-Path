@@ -6,6 +6,8 @@ Create exactly this structure. No additions, no removals.
 <NAMA_PROYEK>/
 │
 ├── AGENTS.MD                    # Router utama — baca PERTAMA
+├── SKILLS.MD                    # Skill aktif PROYEK INI (bukan daftar global 23)
+├── FIRST-PROMPT.MD              # Prompt pembuka untuk chat builder
 ├── CLAUDE.MD                    # Config untuk Claude Code
 ├── CODEX.MD                     # Config untuk OpenAI Codex
 ├── README.MD                    # Overview untuk manusia
@@ -33,12 +35,27 @@ Create exactly this structure. No additions, no removals.
 ├── src/
 ├── architect-packs/
 │
+├── .agents/
+│   └── skills/                  # Format lintas agent (freebuff, agy, dll.)
+├── .opencode/
+│   └── skills/                  # Format bawaan OpenCode
 └── .claude/
     ├── settings.json
     ├── skills/
     ├── agents/
     └── hooks/
 ```
+
+## Pemetaan folder skill per agent (P1.2 / Bab 27.7.4)
+
+| Target | Folder skill di proyek | Aturan tambahan |
+|---|---|---|
+| Semua agent (default) | `.agents/skills/` | Format Markdown standar; dipakai freebuff, agy, dan agen `.agents` lain |
+| Claude Code | `.claude/skills/` | `CLAUDE.md` tipis berisi `@AGENTS.md` — jangan duplikasi isi router |
+| OpenCode | `.opencode/skills/` | Struktur folder bawaan OpenCode |
+
+Aturan: **satu skill = satu folder**. Jangan menyalin 34 skill global ke dalam proyek;
+`SKILLS.MD` hanya berisi skill yang benar-benar dipakai proyek ini.
 
 ## File templates (minimum content)
 
@@ -158,4 +175,40 @@ Create exactly this structure. No additions, no removals.
 ```markdown
 # <JUDUL>
 (Masih kosong — diisi oleh skill perencanaan yang relevan.)
+```
+
+### SKILLS.MD
+
+```markdown
+# SKILLS.MD — Skill aktif proyek ini
+
+> Bukan daftar 34 skill global. Hanya skill yang dipakai proyek ini.
+> Mengubah daftar = keputusan baru → catat di DECISIONS.MD.
+
+| Skill | Tahap | Sumber | Catatan |
+|-------|-------|--------|---------|
+| (belum ada) | — | — | Diisi setelah /idea-clarifier dan /sprint-planner |
+
+## Aturan
+- Satu skill = satu folder. Jangan duplikasi skill dengan `name:` sama.
+- Folder skill proyek: `.agents/skills/` (default), `.claude/skills/`, `.opencode/skills/`.
+- Skill global tetap diurus oleh `SINKRONISASI-SKILL.md` — jangan disalin semua ke sini.
+```
+
+### FIRST-PROMPT.MD
+
+```markdown
+# FIRST-PROMPT.MD — Prompt pembuka proyek
+
+Salin seluruh blok di bawah ke chat builder SEBELUM ada sprint aktif.
+
+## Prompt
+Baca AGENTS.MD, STATE.MD, DECISIONS.MD, dan SKILLS.MD.
+Kamu adalah BUILDER. Jangan menulis kode sebelum ada architect pack
+dan dry run yang disetujui. Laporkan pemahamanmu dalam 3 kalimat,
+lalu tunggu instruksi sprint berikutnya.
+
+## Kalau sprint sudah ada
+Tambahkan: lalu baca planning/sprints/sprint-001/HANDOFF-PROMPT.MD
+dan jalankan blok bootstrap di dalamnya sebelum merencanakan.
 ```

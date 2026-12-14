@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""sync-skill-workflow.py — sinkronkan 24 skill WORKFLOW APP ke 11 lokasi agen.
+"""sync-skill-workflow.py — sinkronkan 34 skill WORKFLOW APP ke lokasi agen.
 
 Aturan: satu skill workflow = satu versi. Ubah skill di SATU tempat (biasanya
 repo `skills/<nama>/`), lalu jalankan skrip ini. Semua lokasi memakai isi yang
@@ -12,6 +12,26 @@ Pemakaian:
 
 Sumber per skill: repo `skills/<nama>/` kalau ada, kalau tidak `~/.agents/skills/`.
 Skill teach-* / dsa-review / latihan-* SENGAJA tidak termasuk (di luar alur app).
+
+Perubahan 13 Nov 2026 (keputusan xcode, lihat Bab 27 + riset-superdesign-skill.md):
+- `pen-design` + `stitch` DINONAKTIFKAN → dikeluarkan dari SKILLS.
+  Foldernya TIDAK dihapus dan TIDAK diubah, cuma tidak lagi disinkronkan.
+- `superdesign` masuk menggantikan keduanya → 23 skill workflow.
+- `superdesign` HANYA disebar ke 4 agent lewat SKILL_LOCS:
+  freebuff (.agents) · agy (.gemini/config, junction) · opencode · WorkBuddy.
+  Skill lain tetap memakai 11 lokasi.
+
+Perubahan 11 Des 2026 (keputusan xcode):
+- `proses-desain` masuk sebagai skill ke-24 (Lapis 2, Bab 27 §27.4).
+  Prosedur desain 5 langkah + 2 gerbang; kanvas = `superdesign`.
+  Disebar ke 11 lokasi seperti skill lain (bukan lewat SKILL_LOCS).
+
+Perubahan 15 Des 2026 (keputusan xcode):
+- 10 skill verbatim pihak ketiga masuk Lapis 3 (Bab 27 §27.4b):
+  `better-interface` + 7 domain `better-*` (jakubkrehel/skills, MIT) dan
+  `transitions-dev` + `transitions-polish` (Jakubantalik/transitions.dev).
+  Total 24 -> 34 skill; pasangan 257 -> 367 = (33 x 11) + (1 x 4).
+  Sumber: skills-vendor/<nama>/ (verbatim) -> ~/.agents/skills/ -> 11 lokasi.
 """
 
 from __future__ import annotations
@@ -33,10 +53,13 @@ SKILLS = [
     "entity-modeler", "module-planner", "sprint-planner", "ai-coding-coach",
     "acceptance-runner", "security-dependency-auditor", "deploy-production-gate",
     "state-keeper", "constitution",
-    "pen-design", "stitch", "design-taste-frontend", "birdview", "impeccable",
-    "browser-skill",
+    "superdesign", "proses-desain", "design-taste-frontend", "birdview",
+    "impeccable", "browser-skill",
     "observability-and-instrumentation", "debugging-and-error-recovery",
     "systematic-debugging", "constraint-driven-development", "materi-reference",
+    "better-interface", "better-accessibility", "better-layout", "better-writing",
+    "better-typography", "better-colors", "better-ui", "better-motion",
+    "transitions-dev", "transitions-polish",
 ]
 
 LOCS = [
@@ -52,9 +75,26 @@ LOCS = [
     os.path.join(HOME, "skills"),
 ]
 
+# Empat agent untuk superdesign (keputusan xcode 13 Nov 2026).
+# Urutan: freebuff · opencode · WorkBuddy · agy (junction).
+FOUR_AGENTS = [
+    AGENTS,
+    os.path.join(HOME, ".config", "opencode", "skills"),
+    os.path.join(HOME, ".workbuddy-ai", "skills"),
+    JUNC,
+]
+
+# Lokasi per skill. Tidak disebut → semua LOCS + JUNC (11 lokasi).
+SKILL_LOCS = {"superdesign": FOUR_AGENTS}
+
 # Satu skill, dua nama folder: nama skill `design-taste-frontend`,
 # folder sumber di .agents bernama `taste-skill`.
 ALIAS = {"design-taste-frontend": "taste-skill"}
+
+
+def locs_of(skill: str) -> list[str]:
+    """Lokasi yang berlaku untuk satu skill (termasuk JUNC kalau termasuk)."""
+    return SKILL_LOCS.get(skill, LOCS + [JUNC])
 
 
 def src_of(skill: str) -> str | None:
@@ -82,6 +122,7 @@ def md5_norm(path: str) -> str:
 
 def check() -> int:
     bad = 0
+    pairs = 0
     for s in SKILLS:
         src = src_of(s)
         if not src:
@@ -89,7 +130,8 @@ def check() -> int:
             bad += 1
             continue
         ref = md5_norm(os.path.join(src, "SKILL.md"))
-        for loc in LOCS + [JUNC]:
+        for loc in locs_of(s):
+            pairs += 1
             name = s if loc == JUNC else dst_name(loc, s)
             f = os.path.join(loc, name, "SKILL.md")
             if not os.path.isfile(f):
@@ -99,7 +141,7 @@ def check() -> int:
                 print(f"BEDA    {s:34} -> {loc}")
                 bad += 1
     if bad == 0:
-        print(f"OK: {len(SKILLS)} skill workflow identik di {len(LOCS) + 1} lokasi.")
+        print(f"OK: {len(SKILLS)} skill workflow, {pairs} pasangan skill×lokasi identik.")
     else:
         print(f"\nTOTAL masalah: {bad}")
     return 0 if bad == 0 else 1
@@ -152,14 +194,16 @@ def make_junction(link: str, target: str) -> None:
 def prune_extras() -> int:
     """Hapus file di lokasi yang tidak ada di sumber, lalu folder yang jadi kosong.
 
-    Hanya menyentuh 24 skill workflow. Jalankan setelah sync; backup sudah dibuat
-    oleh sync(), jadi penghapusan masih bisa dipulihkan.
+    Hanya menyentuh skill yang masih AKTIF di SKILLS. Jalankan setelah sync;
+    backup sudah dibuat oleh sync(), jadi penghapusan masih bisa dipulihkan.
     """
     removed = 0
-    for loc in LOCS:
-        for s in SKILLS:
-            src = src_of(s)
-            if not src:
+    for s in SKILLS:
+        src = src_of(s)
+        if not src:
+            continue
+        for loc in locs_of(s):
+            if loc == JUNC:
                 continue
             dst = os.path.join(loc, dst_name(loc, s))
             if not os.path.isdir(dst) or os.path.abspath(src) == os.path.abspath(dst):
@@ -192,6 +236,8 @@ def sync() -> int:
     for loc in LOCS + [JUNC]:
         tag = loc.replace(HOME, "").strip("/\\").replace("/", "_").replace("\\", "_")
         for s in SKILLS:
+            if loc not in locs_of(s):
+                continue
             name = s if loc == JUNC else dst_name(loc, s)
             d = os.path.join(loc, name)
             if not os.path.isdir(d):
@@ -202,23 +248,25 @@ def sync() -> int:
             n += 1
     print(f"   {n} folder skill dibackup")
 
-    print("== 2/4 SALIN ke 10 lokasi (menimpa, tanpa hapus)")
+    print("== 2/4 SALIN (menimpa, tanpa hapus)")
     n = 0
     extras_all: list[str] = []
-    for loc in LOCS:
-        os.makedirs(loc, exist_ok=True)
-        for s in SKILLS:
-            src = src_of(s)
-            if not src:
-                print(f"   LEWATI (sumber tidak ada): {s}")
+    for s in SKILLS:
+        src = src_of(s)
+        if not src:
+            print(f"   LEWATI (sumber tidak ada): {s}")
+            continue
+        for loc in locs_of(s):
+            if loc == JUNC:
                 continue
+            os.makedirs(loc, exist_ok=True)
             dst = os.path.join(loc, dst_name(loc, s))
             if os.path.abspath(src) == os.path.abspath(dst):
                 continue
             for e in copy_over(src, dst):
                 extras_all.append(os.path.join(os.path.basename(loc.rstrip("/\\")), dst_name(loc, s), e))
             n += 1
-    print(f"   {n} folder skill disalin")
+    print(f"   {n} pasangan skill×lokasi disalin")
     if extras_all:
         print(f"   SISA VERSI LAMA (tidak dihapus, {len(extras_all)} file):")
         for e in extras_all[:12]:
@@ -230,6 +278,8 @@ def sync() -> int:
     os.makedirs(JUNC, exist_ok=True)
     n = 0
     for s in SKILLS:
+        if JUNC not in locs_of(s):
+            continue
         target = os.path.join(AGENTS, s)
         if not os.path.isdir(target):
             target = os.path.join(AGENTS, ALIAS.get(s, s))

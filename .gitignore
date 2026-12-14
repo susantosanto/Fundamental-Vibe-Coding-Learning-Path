@@ -10,3 +10,6 @@ _backup/
 
 # tools/birdview = repo pihak ketiga tersendiri (punya .git sendiri)
 tools/birdview/
+
+# Cache Python
+__pycache__/
